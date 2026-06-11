@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraWeather | Modern Weather Dashboard</title>
+  
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for fallback styling icons if needed, but we will mostly use custom SVGs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+  
+  <!-- Background decorative elements for depth and parallax-like visual glow -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 18a5 5 0 0 0-10 0"></path>
+            <path d="M12 2v2"></path>
+            <path d="M4.22 4.22l1.42 1.42"></path>
+            <path d="M1 12h2"></path>
+            <path d="M21 12h2"></path>
+            <path d="M18.36 5.64l1.42-1.42"></path>
+            <path d="M23 22H1s0-1 0-1a7 7 0 0 1 13.91-1.16A7.5 7.5 0 0 1 23 21.5V22z"></path>
+          </svg>
+        </div>
+        <h1>AuraWeather</h1>
+      </div>
+      
+      <!-- Temperature Unit Toggle -->
+      <div class="unit-toggle-wrapper">
+        <span class="unit-label">°C</span>
+        <button id="unitToggle" class="unit-toggle-btn" aria-label="Toggle Temperature Unit" data-unit="C">
+          <span class="toggle-slider"></span>
+        </button>
+        <span class="unit-label">°F</span>
+      </div>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="search-bar-container">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          id="citySearchInput" 
+          placeholder="Search for a city (e.g. London, Tokyo, New York...)" 
+          autocomplete="off"
+          aria-label="Search city"
+        >
+        <button id="clearSearchBtn" class="clear-search-btn" aria-label="Clear search">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <button id="searchBtn" class="search-submit-btn">Search</button>
+        
+        <!-- Suggestions Dropdown -->
+        <div id="suggestionsDropdown" class="suggestions-dropdown hidden"></div>
+      </div>
+    </section>
+
+    <!-- Main Content Area (Hidden during initial loading or if error, visible on success) -->
+    <main id="weatherDashboard" class="dashboard-grid hidden">
+      
+      <!-- Left Column: Primary Weather Display -->
+      <div class="card main-weather-card">
+        <div class="weather-card-header">
+          <div class="location-details">
+            <h2 id="cityName">London</h2>
+            <p id="countryName">United Kingdom</p>
+          </div>
+          <div class="time-details">
+            <p id="currentLocalDate">Thursday, June 11</p>
+            <p id="currentLocalTime">10:25 AM</p>
+          </div>
+        </div>
+
+        <div class="weather-card-body">
+          <div id="mainWeatherIcon" class="weather-hero-icon">
+            <!-- SVG weather icon injected here -->
+          </div>
+          <div class="temperature-display">
+            <span id="currentTemp">18</span><span class="temp-degree">°</span>
+          </div>
+          <div id="weatherCondition" class="weather-condition-text">Scattered Showers</div>
+        </div>
+
+        <div class="weather-card-footer">
+          <span class="feels-like-container">
+            Feels like <strong id="feelsLikeTemp">17°</strong>
+          </span>
+          <span class="temp-range-container">
+            H: <strong id="todayMaxTemp">21°</strong> &nbsp; L: <strong id="todayMinTemp">12°</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Column Top: Detailed Weather Conditions Grid -->
+      <div class="details-section">
+        <h3 class="section-title">Today's Details</h3>
+        <div class="details-grid">
+          
+          <!-- Detail Card 1: Humidity -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-droplet"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">Humidity</span>
+              <span id="humidityVal" class="detail-value">64%</span>
+            </div>
+          </div>
+
+          <!-- Detail Card 2: Wind Speed -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-wind"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">Wind Speed</span>
+              <span id="windSpeedVal" class="detail-value">12 km/h</span>
+            </div>
+          </div>
+
+          <!-- Detail Card 3: UV Index -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-sun"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">UV Index</span>
+              <span id="uvIndexVal" class="detail-value">3 (Moderate)</span>
+            </div>
+          </div>
+
+          <!-- Detail Card 4: Precipitation Probability -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-cloud-showers-water"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">Rain Chance</span>
+              <span id="rainChanceVal" class="detail-value">40%</span>
+            </div>
+          </div>
+
+          <!-- Detail Card 5: Air Pressure -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-gauge-simple-high"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">Pressure</span>
+              <span id="pressureVal" class="detail-value">1013 hPa</span>
+            </div>
+          </div>
+
+          <!-- Detail Card 6: Visibility -->
+          <div class="card detail-card">
+            <div class="detail-icon">
+              <i class="fa-solid fa-eye"></i>
+            </div>
+            <div class="detail-info">
+              <span class="detail-label">Visibility</span>
+              <span id="visibilityVal" class="detail-value">10 km</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom: 5-Day Forecast Grid -->
+      <div class="forecast-section">
+        <h3 class="section-title">5-Day Forecast</h3>
+        <div id="forecastContainer" class="forecast-grid-container">
+          <!-- 5 Forecast Cards will be dynamically generated here -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Shimmer / Loading State -->
+    <div id="loadingState" class="loading-state hidden">
+      <div class="spinner"></div>
+      <p>Fetching real-time weather details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="error-state hidden">
+      <div class="error-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="errorTitle">Location Not Found</h3>
+      <p id="errorMessage">We couldn't retrieve weather data for that location. Please verify the spelling or check your connection.</p>
+    </div>
+
+    <!-- Welcome / Empty State (Shown when there is no search history yet) -->
+    <div id="welcomeState" class="welcome-state">
+      <div class="welcome-visual">
+        <svg class="floating-sun" viewBox="0 0 24 24" width="80" height="80" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </div>
+      <h2>Welcome to AuraWeather</h2>
+      <p>Enter a city name above or select one of these popular cities to get started:</p>
+      <div class="quick-cities">
+        <button class="quick-city-btn" data-city="Paris">Paris</button>
+        <button class="quick-city-btn" data-city="New York">New York</button>
+        <button class="quick-city-btn" data-city="Tokyo">Tokyo</button>
+        <button class="quick-city-btn" data-city="Sydney">Sydney</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="app-credit">
+    <p>Powered by Open-Meteo API &bull; Created with &hearts; and CSS Glassmorphism</p>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
